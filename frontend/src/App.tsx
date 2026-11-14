@@ -1,20 +1,23 @@
 
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import "./App.css";
+
 
 function App() {
   const [file, setFile] = useState<File | null>(null);
 
+  
   return (
     <main className="page">
       <section className="content">
-        <h1>MelodyCapture</h1>
+      <h1>MelodyCapture</h1>
 
-        <p className="subtitle">
-          Upload a music audio file to transcribe it
-          into sheet music.
-        </p>
+      <p className="subtitle">
+        Upload a music audio file to transcribe it
+        into sheet music.
+      </p>
 
+      {!file ? (
         <label className="upload-box">
           <input
             type="file"
@@ -40,12 +43,30 @@ function App() {
           <span>Tap to browse files</span>
           <small>MP3, WAV</small>
         </label>
+      ) : (
+        <div
+          className="upload-box upload-box--loading"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="loading-spinner" aria-hidden="true" />
 
-        {file && (
-          <p className="selected-file">
-            Selected file: {file.name}
-          </p>
-        )}
+          <strong>Transcribing your audio...</strong>
+
+          <span>Analyzing pitches and note durations.</span>
+
+          <small className="loading-filename">
+            {file.name}
+          </small>
+
+          <button
+            className="back-button"
+            onClick={() => setFile(null)}
+          >
+            Choose another file
+          </button>
+        </div>
+      )}
       </section>
     </main>
   );

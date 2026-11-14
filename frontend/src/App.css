@@ -138,3 +138,96 @@ h1,
 .subtitle {
   transform: translateY(-80px);
 }
+
+/* ----------------------------------- */
+/* Loading screen */
+
+.loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 260px;
+  text-align: center;
+}
+
+/* Animated loading indicator */
+
+.loading-spinner {
+  width: 64px;
+  height: 64px;
+  border: 5px solid #34435b;
+  border-top-color: #92a9f4;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 12px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Loading title */
+
+.loading-screen h2 {
+  color: #f2f5fa;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Loading description */
+
+.loading-screen p {
+  color: #9ba9bd;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Selected filename */
+
+.loading-filename {
+  color: #728199;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.loading-demo-note {
+  color: #9ba9bd;
+  font-size: 12px;
+}
+
+/* Back button */
+
+.back-button {
+  margin-top: 20px;
+  padding: 12px 24px;
+  background: transparent;
+  color: #f2f5fa;
+  border: 1px solid #728199;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  border-color: #92a9f4;
+  background: #202e46;
+}
+
+.back-button:focus-visible {
+  outline: 3px solid #92a9f4;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation: none;
+  }
+}
