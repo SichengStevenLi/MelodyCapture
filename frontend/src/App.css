@@ -20,10 +20,11 @@
 /* App title */
 h1 {
   margin: 0 0 12px;
-  color: #f2f5fa;
+  color: #d9d6fd;
   font-size: 32px;
   font-weight: 600;
   letter-spacing: -0.5px;
+  font-family: Georgia, serif;
 }
 
 /* Description below title */
@@ -135,5 +136,5 @@ h1 {
 }
 h1,
 .subtitle {
-  transform: translateY(-100px);
+  transform: translateY(-80px);
 }
