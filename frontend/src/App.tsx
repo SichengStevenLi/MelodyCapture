@@ -1,12 +1,42 @@
 
-import { useState, type ChangeEvent } from "react";
+import { useState, useRef } from "react";
 import "./App.css";
 
 
 function App() {
   const [file, setFile] = useState<File | null>(null);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const uploadBoxRef = useRef<HTMLDivElement>(null);
 
-  
+  const [popupCenter, setPopupCenter] = useState({
+    x: 0,
+    y: 0,
+  });
+
+  function handleChooseAnotherFile() {
+    const box = uploadBoxRef.current;
+
+    if (box) {
+      const rect = box.getBoundingClientRect();
+
+      setPopupCenter({
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      });
+    }
+
+    setShowConfirm(true);
+  } 
+
+  function handleConfirmChange() {
+    setFile(null);
+    setShowConfirm(false);
+  }
+
+  function handleCancelChange() {
+    setShowConfirm(false);
+  }
+
   return (
     <main className="page">
       <section className="content">
@@ -45,6 +75,7 @@ function App() {
         </label>
       ) : (
         <div
+          ref={uploadBoxRef}
           className="upload-box upload-box--loading"
           role="status"
           aria-live="polite"
@@ -61,15 +92,60 @@ function App() {
 
           <button
             className="back-button"
-            onClick={() => setFile(null)}
+            onClick={handleChooseAnotherFile}
           >
             Choose another file
           </button>
+      
         </div>
       )}
       </section>
+
+      {/* Confirmation popup */}
+      {showConfirm && (
+        <div className="confirmation-overlay">
+          <div
+            className="confirmation-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-title"
+            style={{
+              left: popupCenter.x,
+              top: popupCenter.y,
+            }}
+          >
+            <h2 id="confirm-title">
+              Stop transcription?
+            </h2>
+
+            <p>
+              Uploading another file will stop the
+              current transcription. Are you sure
+              you want to continue?
+            </p>
+
+            <div className="confirmation-actions">
+              <button
+                className="confirm-cancel"
+                onClick={handleCancelChange}
+              >
+                Keep processing
+              </button>
+
+              <button
+                className="confirm-stop"
+                onClick={handleConfirmChange}
+              >
+                Stop & change file
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </main>
   );
 }
 
 export default App;
+
