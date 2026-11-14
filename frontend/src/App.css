@@ -130,3 +130,7 @@ h1 {
     padding: 24px 16px;
   }
 }
+h1,
+.subtitle {
+  transform: translateY(-100px);
+}
