@@ -6,14 +6,14 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 24px;
+  padding: 24px clamp(24px, 7vw, 60px);
   background-color: #131e32;
 }
 
 /* Main content container */
 .content {
   width: 100%;
-  max-width: 420px;
+  max-width: 520px;
   text-align: center;
 }
 
@@ -36,17 +36,20 @@ h1 {
 
 /* Upload box */
 .upload-box {
-  min-height: 230px;
+  width: 100%;
+  min-height: clamp(190px, 25vh, 280px);
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  padding: 28px;
+  gap: clamp(8px, 1.5vw, 12px);
+
+  padding: clamp(20px, 4vw, 36px);
 
   background-color: #202e46;
   border: 2px dashed #728199;
-  border-radius: 18px;
+  border-radius: clamp(14px, 2vw, 22px);
 
   cursor: pointer;
   transition:
@@ -108,9 +111,9 @@ h1 {
 
 /* Mobile responsive adjustments */
 @media (max-width: 600px) {
-  .page {
+  /*.page {
     padding: 20px;
-  }
+  }*/
 
   .content {
     max-width: 100%;
