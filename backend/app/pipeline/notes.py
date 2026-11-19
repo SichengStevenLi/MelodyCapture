@@ -9,6 +9,11 @@ PITCH_JUMP_SEMITONES = 1.0
 # A jump must last this many voiced frames (~35 ms at hop 256) to split a note,
 # so single-frame pitch glitches don't break one note into two.
 JUMP_CONFIRM_FRAMES = 3
+# pYIN's ~93 ms window bleeds pitch up to ~60 ms across note boundaries.
+MIN_NOTE_DURATION_S = 0.07
+MIN_VOICED_RATIO = 0.5
+# Real notes measured 0.37-0.95 even in heavy noise; noise-only segments 0.01-0.09.
+MIN_VOICED_PROB = 0.2
 
 
 @dataclass
@@ -90,6 +95,14 @@ def segment_notes(track: PitchTrack, onset_frames: np.ndarray, sr: int) -> list[
             continue
         first = start if start in onsets else voiced[0]
         last = voiced[-1] + 1
+        voiced_ratio = voiced.size / (last - voiced[0])
+        confidence = np.median(track.voiced_prob[voiced[0] : last])
+        if (
+            (last - first) * frame_s < MIN_NOTE_DURATION_S
+            or voiced_ratio < MIN_VOICED_RATIO
+            or confidence < MIN_VOICED_PROB
+        ):
+            continue
         notes.append(
             NoteEvent(
                 midi=int(round(np.median(midi[voiced]))),
