@@ -1,12 +1,57 @@
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import "./App.css";
 
+
+function OriginalAudioPlayer({ file }: { file: File }) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    const player = audioRef.current;
+    if (!player) return;
+
+    const url = URL.createObjectURL(file);
+    player.src = url;
+
+    return () => {
+      player.pause();
+      player.removeAttribute("src");
+      URL.revokeObjectURL(url);
+    };
+  }, [file]);
+
+  return (
+    <audio
+      ref={audioRef}
+      controls
+      preload="metadata"
+      aria-label="Original uploaded audio"
+    />
+  );
+}
 
 function App() {
   const [file, setFile] = useState<File | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
   const uploadBoxRef = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState< "loading" | "preparing" | "complete" >("loading");
+    useEffect(() => {
+    if (!file) return;
+
+    const preparingTimer = window.setTimeout(() => {
+      setStage("preparing");
+    }, 10000);
+
+    // demo: automatically displays sample transcript after 15 seconds of no interaction
+    const completeTimer = window.setTimeout(() => {
+      setStage("complete");
+    }, 15000);
+
+    return () => {
+      clearTimeout(preparingTimer);
+      clearTimeout(completeTimer);
+    };
+  }, [file]);
 
   const [popupCenter, setPopupCenter] = useState({
     x: 0,
@@ -52,9 +97,11 @@ function App() {
           <input
             type="file"
             accept=".mp3,.wav,audio/mpeg,audio/wav"
-            onChange={(e) =>
-              setFile(e.target.files?.[0] ?? null)
-            }
+            onChange={(e) => {
+              const selectedFile = e.target.files?.[0] ?? null;
+              setStage("loading");
+              setFile(selectedFile);
+            }}
           />
 
           <svg
@@ -72,19 +119,59 @@ function App() {
           <strong>Upload a file here</strong>
           <span>Tap to browse files</span>
           <small>MP3, WAV</small>
+        
         </label>
-      ) : (
-        <div
-          ref={uploadBoxRef}
-          className="upload-box upload-box--loading"
+        ) : stage === "complete" ? (
+          <div className="upload-box result-box">
+            <h2 className="result-heading">
+              Transcription complete
+            </h2>
+
+            <div className="score-preview">
+              <img
+                src="/sample-sheet.svg"
+                alt="Sample sheet music preview"
+              />
+            </div>
+
+            <p className="result-demo-label">
+              Sample transcription — preview only
+            </p>
+
+            <div className="result-audio-section">
+              <h3>Original audio</h3>
+              <p className="result-filename">{file.name}</p>
+              <OriginalAudioPlayer file={file} />
+            </div>
+
+            <a
+              className="result-download"
+              href="/sample-sheet.svg"
+              download="melodycapture-sample.svg"
+            >
+              Download transcription
+            </a>
+          </div>
+        ) : (
+          <div
+            className="upload-box upload-box--loading"
+
           role="status"
           aria-live="polite"
         >
           <div className="loading-spinner" aria-hidden="true" />
 
-          <strong>Transcribing your audio...</strong>
+        <strong>
+          {stage === "preparing"
+            ? "Preparing your sheet music..."
+            : "Transcribing your audio..."}
+        </strong>
 
-          <span>Analyzing pitches and note durations.</span>
+        <span>
+          {stage === "preparing"
+            ? "Formatting your transcription."
+            : "Analyzing pitches and note durations."}
+        </span>         
 
           <small className="loading-filename">
             {file.name}
@@ -136,7 +223,7 @@ function App() {
                 className="confirm-stop"
                 onClick={handleConfirmChange}
               >
-                Stop & change file
+                Stop & change to another file
               </button>
             </div>
           </div>

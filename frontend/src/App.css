@@ -355,3 +355,181 @@ h1,
   outline: 3px solid #c3d0ff;
   outline-offset: 3px;
 }
+
+
+/* Adding sucessfully transcribed screen */
+/* ----------------------------------- */
+/* Successfully transcribed container */
+
+.page:has(.result-box) {
+  align-items: flex-start;
+  padding-top: clamp(32px, 8vh, 80px);
+  padding-bottom: 48px;
+}
+
+.result-box {
+  width: 100%;
+  height: auto;
+  min-height: clamp(190px, 25vh, 280px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 16px;
+
+  padding: clamp(20px, 4vw, 36px);
+
+  background-color: #202e46;
+  border: 2px dashed #728199;
+  border-radius: clamp(14px, 2vw, 22px);
+
+  font-family: Georgia, serif;
+  text-align: left;
+  cursor: default;
+}
+
+/* Disable upload box hover effect */
+.result-box:hover {
+  background-color: #202e46;
+  border-color: #728199;
+}
+
+/* Transcription complete heading */
+.result-heading {
+  margin: 0 0 8px;
+
+  color: #d9d6fd;
+  font-family: Georgia, serif;
+  font-size: clamp(20px, 2.5vw, 24px);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Sheet music preview */
+.score-preview {
+  width: 100%;
+  padding: 12px;
+
+  background-color: #f2f5fa;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.score-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Sample transcription description */
+.result-demo-label {
+  margin: 0;
+
+  color: #9ba9bd;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Original audio section */
+.result-audio-section {
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 10px;
+  padding-top: 20px;
+
+  border-top: 1px solid #52637c;
+}
+
+/* Original audio heading */
+.result-audio-section h3 {
+  margin: 0 0 10px;
+
+  color: #f2f5fa;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Audio filename */
+.result-filename {
+  margin: 0 0 14px;
+
+  color: #9ba9bd;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Native audio player */
+.result-audio-section audio {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Download transcription button */
+.result-download {
+  display: block;
+  width: 100%;
+
+  margin-top: 12px;
+  padding: 14px 20px;
+
+  background-color: #92a9f4;
+  border: 1px solid #92a9f4;
+  border-radius: 10px;
+
+  color: #131e32;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+/* Download button hover */
+.result-download:hover {
+  background-color: #afc0fa;
+}
+
+/* Download button focus */
+.result-download:focus-visible {
+  outline: 3px solid #c3d0ff;
+  outline-offset: 3px;
+}
+
+
+/* Mobile scrolling for completed transcription */
+
+.page:has(.result-box) {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+
+  align-items: flex-start;
+
+  padding-top: 40px;
+  padding-bottom: 48px;
+}
+
+/* Keep title and subtitle visible on result screen */
+.page:has(.result-box) h1,
+.page:has(.result-box) .subtitle {
+  transform: none;
+}
+
+/* Keep results centered horizontally */
+.page:has(.result-box) .content {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
