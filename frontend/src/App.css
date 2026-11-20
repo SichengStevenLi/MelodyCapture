@@ -232,33 +232,44 @@ h1,
   }
 }
 
+/* Use the loading box as the popup's positioning reference */
+.upload-box--loading {
+  position: relative;
+}
+
 /* Background overlay */
 .confirmation-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-
-  background-color: rgba(0, 0, 0, 0.65);
+  position: absolute;
+  inset: 0;
 
   display: flex;
   justify-content: center;
   align-items: center;
 
-  padding: 20px;
+  padding: 0;
   z-index: 1000;
+  isolation: isolate;
+}
+
+/* Darken the entire screen behind the popup */
+.confirmation-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.65);
+  z-index: -1;
 }
 
 /* Popup container */
 .confirmation-dialog {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  
+  position: relative;
+  transform: none;
+  z-index: 1;
+
   box-sizing: border-box;
-  width: 100%;
-  max-width: 390px;
+  width: min(390px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
 
   background-color: #202e46;
   border: 1px solid #52637c;

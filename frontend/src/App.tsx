@@ -33,7 +33,7 @@ function OriginalAudioPlayer({ file }: { file: File }) {
 function App() {
   const [file, setFile] = useState<File | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
-  const uploadBoxRef = useRef<HTMLDivElement>(null);
+
   const [stage, setStage] = useState< "loading" | "preparing" | "complete" >("loading");
     useEffect(() => {
     if (!file) return;
@@ -53,25 +53,10 @@ function App() {
     };
   }, [file]);
 
-  const [popupCenter, setPopupCenter] = useState({
-    x: 0,
-    y: 0,
-  });
 
   function handleChooseAnotherFile() {
-    const box = uploadBoxRef.current;
-
-    if (box) {
-      const rect = box.getBoundingClientRect();
-
-      setPopupCenter({
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-      });
-    }
-
     setShowConfirm(true);
-  } 
+  }
 
   function handleConfirmChange() {
     setFile(null);
@@ -135,7 +120,7 @@ function App() {
             </div>
 
             <p className="result-demo-label">
-              Sample transcription — preview only
+              Sample transcription (preview test)
             </p>
 
             <div className="result-audio-section">
@@ -183,53 +168,44 @@ function App() {
           >
             Choose another file
           </button>
-      
+
+          {showConfirm && (
+            <div className="confirmation-overlay">
+              <div
+                className="confirmation-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="confirm-title"
+              >
+                <h2 id="confirm-title">Stop transcription?</h2>
+
+                <p>
+                  Uploading another file will stop the current
+                  transcription. Are you sure you want to continue?
+                </p>
+
+                <div className="confirmation-actions">
+                  <button
+                    className="confirm-cancel"
+                    onClick={handleCancelChange}
+                  >
+                    Keep processing
+                  </button>
+
+                  <button
+                    className="confirm-stop"
+                    onClick={handleConfirmChange}
+                  >
+                    Stop & change file
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          )}
         </div>
       )}
       </section>
-
-      {/* Confirmation popup */}
-      {showConfirm && (
-        <div className="confirmation-overlay">
-          <div
-            className="confirmation-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="confirm-title"
-            style={{
-              left: popupCenter.x,
-              top: popupCenter.y,
-            }}
-          >
-            <h2 id="confirm-title">
-              Stop transcription?
-            </h2>
-
-            <p>
-              Uploading another file will stop the
-              current transcription. Are you sure
-              you want to continue?
-            </p>
-
-            <div className="confirmation-actions">
-              <button
-                className="confirm-cancel"
-                onClick={handleCancelChange}
-              >
-                Keep processing
-              </button>
-
-              <button
-                className="confirm-stop"
-                onClick={handleConfirmChange}
-              >
-                Stop & change to another file
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
     </main>
   );
 }
