@@ -54,6 +54,12 @@ backend/
   requirements.txt
   app/
     main.py              API routes
+    schemas.py           Response models
     pipeline/
       preprocess.py      Load audio as mono 22050 Hz, normalize, trim silence
+      pitch.py           pYIN pitch tracking
+      notes.py           Onset detection and note segmentation
+      rhythm.py          Tempo estimation and quantization to a sixteenth grid
+      notation.py        MusicXML generation with music21
+      transcribe.py      Runs the full pipeline
 ```

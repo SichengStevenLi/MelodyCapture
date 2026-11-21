@@ -1,6 +1,13 @@
+import io
+import time
 from pathlib import Path
 
+import soundfile as sf
 from fastapi import FastAPI, HTTPException, UploadFile
+from starlette.concurrency import run_in_threadpool
+
+from app.pipeline.transcribe import transcribe as run_pipeline
+from app.schemas import Note, TranscriptionResponse
 
 app = FastAPI(title="MelodyCapture API")
 
@@ -14,7 +21,7 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/transcribe")
+@app.post("/transcribe", response_model=TranscriptionResponse)
 async def transcribe(file: UploadFile):
     extension = Path(file.filename or "").suffix.lower()
     if extension not in ALLOWED_EXTENSIONS:
@@ -35,10 +42,28 @@ async def transcribe(file: UploadFile):
     if not audio:
         raise HTTPException(status_code=400, detail="Uploaded file is empty")
 
-    return {
-        "filename": file.filename,
-        "size_bytes": len(audio),
-        "tempo_bpm": None,
-        "notes": [],
-        "musicxml": None,
-    }
+    started = time.perf_counter()
+    try:
+        result = await run_in_threadpool(run_pipeline, io.BytesIO(audio))
+    except sf.LibsndfileError:
+        raise HTTPException(status_code=400, detail="Could not decode audio file")
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    processing_ms = round((time.perf_counter() - started) * 1000)
+
+    sounding = [q for q in result.quantized if not q.is_rest]
+    return TranscriptionResponse(
+        tempo_bpm=round(result.tempo_bpm, 1),
+        notes=[
+            Note(
+                midi=n.midi,
+                name=n.name,
+                onset_s=round(n.onset_s, 3),
+                duration_s=round(n.duration_s, 3),
+                quarter_length=q.quarter_length,
+            )
+            for n, q in zip(result.notes, sounding)
+        ],
+        musicxml=result.musicxml,
+        processing_ms=processing_ms,
+    )
