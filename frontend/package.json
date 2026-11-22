@@ -10,8 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "jspdf": "^4.2.1",
+    "opensheetmusicdisplay": "^3.0.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "svg2pdf.js": "^2.9.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
