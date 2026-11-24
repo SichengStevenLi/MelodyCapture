@@ -1,0 +1,117 @@
+/* MelodyCapture recording input — independent of old upload box CSS */
+.record-entry.mc-record-entry {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  color: #f2f5fa;
+  font-family: inherit;
+}
+
+.mc-intro {
+  margin: 0 0 22px;
+  color: #f2f5fa;
+  font-size: 16px;
+  text-align: center;
+}
+
+.mc-action-slot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 108px;
+  margin-top: 20px; /* Breathing room below waveform for record button */
+}
+
+.mc-record-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 94px;
+  height: 94px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #92a9f4;
+  color: #131e32;
+  cursor: pointer;
+}
+.mc-record-circle:hover { background: #afc0fa; }
+.mc-record-circle--active { background: #d9d6fd; }
+.mc-record-circle:disabled { opacity: 0.55; cursor: wait; }
+.mc-record-circle svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mc-record-circle--active svg { fill: #131e32; stroke: none; }
+
+.mc-finished-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 410px;
+}
+
+.mc-primary-button, .mc-secondary-button {
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mc-primary-button { background: #92a9f4; color: #131e32; border: 1px solid #92a9f4; }
+.mc-primary-button:hover { background: #afc0fa; }
+.mc-secondary-button { background: transparent; border: 1px solid #728199; color: #f2f5fa; }
+.mc-secondary-button:hover { background: #273650; }
+.mc-primary-button:focus-visible, .mc-secondary-button:focus-visible,
+.mc-record-circle:focus-visible,
+.mc-upload-alternative:focus-visible { outline: 3px solid #c3d0ff; outline-offset: 3px; }
+
+.mc-status-hint {
+  min-height: 20px;
+  margin: 8px 0 18px;
+  color: #9ba9bd;
+  font-size: 13px;
+  text-align: center;
+}
+.mc-hidden-input { display: none; }
+.mc-upload-alternative {
+  padding: 8px;
+  background: transparent;
+  border: 0;
+  color: #92a9f4;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.mc-upload-alternative:disabled { opacity: .45; cursor: not-allowed; }
+.mc-upload-alternative:hover:not(:disabled) { color: #d9d6fd; }
+.mc-error { margin: 10px 0 0; color: #ffb4b4; font-size: 13px; text-align: center; }
+
+.mc-file-selected {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 390px;
+  padding: 26px 22px;
+  box-sizing: border-box;
+  border: 1px solid #728199;
+  background: #202e46;
+  border-radius: 18px;
+  text-align: center;
+}
+.mc-file-selected h2 { margin: 0; color: #d9d6fd; font-family: Georgia, serif; font-size: 22px; }
+.mc-file-selected p { margin: 0 0 8px; color: #9ba9bd; font-size: 14px; overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+  .mc-intro { font-size: 15px; }
+  .mc-finished-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mc-finished-actions button { font-size: 12px; }
+}

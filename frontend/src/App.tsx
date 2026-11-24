@@ -1,103 +1,298 @@
-import { useEffect, useRef, useState } from 'react'
-import { ScorePreview } from './ScorePreview'
-import { PdfDownload } from './PdfDownload'
-import './App.css'
+import { useEffect, useRef, useState } from "react";
+import RecordingInput from "./RecordingInput";
+import WaveformAudioPlayer from "./WaveformAudioPlayer";
+import { ScorePreview } from "./ScorePreview";
+import { PdfDownload } from "./PdfDownload";
+import "./App.css";
 
-type Note = { midi: number; name: string; onset_s: number; duration_s: number; quarter_length: number }
-type Transcription = { tempo_bpm: number; notes: Note[]; musicxml: string; processing_ms: number }
+type Note = {
+  midi: number;
+  name: string;
+  onset_s: number;
+  duration_s: number;
+  quarter_length: number;
+};
 
-function AudioPlayer({ file }: { file: File }) {
-  const player = useRef<HTMLAudioElement>(null)
-  useEffect(() => {
-    const next = URL.createObjectURL(file)
-    const audio = player.current
-    if (audio) audio.src = next
-    return () => {
-      if (audio) { audio.pause(); audio.removeAttribute('src') }
-      URL.revokeObjectURL(next)
-    }
-  }, [file])
-  return <audio ref={player} controls aria-label="Original audio" />
-}
+type Transcription = {
+  tempo_bpm: number;
+  notes: Note[];
+  musicxml: string;
+  processing_ms: number;
+};
 
 function download(text: string, filename: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function App() {
-  const [file, setFile] = useState<File | null>(null)
-  const [result, setResult] = useState<Transcription | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [elapsed, setElapsed] = useState(0)
-  const [error, setError] = useState('')
-  const request = useRef<AbortController | null>(null)
-  useEffect(() => () => request.current?.abort(), [])
-  useEffect(() => {
-    if (!busy) return
-    const started = Date.now()
-    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000)
-    return () => window.clearInterval(timer)
-  }, [busy])
+  const [file, setFile] = useState<File | null>(null);
+  const [result, setResult] = useState<Transcription | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [error, setError] = useState("");
+  const [showConfirm, setShowConfirm] = useState(false);
+  const request = useRef<AbortController | null>(null);
 
-  function selectFile(next: File | null) {
-    setResult(null)
-    setError('')
-    setFile(null)
-    if (!next) return
-    if (!/\.(mp3|wav)$/i.test(next.name)) return setError('Choose an MP3 or WAV file.')
-    if (!next.size) return setError('This file is empty. Choose another recording.')
-    if (next.size > 10 * 1024 * 1024) return setError('Choose a file smaller than 10 MiB.')
-    setFile(next)
+  // Abort the request if the app unmounts.
+  useEffect(() => () => request.current?.abort(), []);
+
+  // Teammates' real processing elapsed-time display (not a 15-second demo timer).
+  useEffect(() => {
+    if (!busy) return;
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      setElapsed(Math.floor((Date.now() - started) / 1000));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [busy]);
+
+  function returnHome() {
+    request.current?.abort();
+    request.current = null;
+    setBusy(false);
+    setFile(null);
+    setResult(null);
+    setElapsed(0);
+    setError("");
+    setShowConfirm(false);
   }
 
-  async function transcribe() {
-    if (!file || request.current) return
-    const controller = new AbortController()
-    request.current = controller
-    setBusy(true)
-    setElapsed(0)
-    setError('')
-    setResult(null)
-    const body = new FormData()
-    body.append('file', file)
+  // Called by either the microphone recording or the local MP3/WAV upload.
+  async function transcribe(next: File) {
+    if (request.current) return;
+
+    if (!/\.(mp3|wav)$/i.test(next.name)) {
+      setError("Choose an MP3 or WAV file.");
+      return;
+    }
+    if (!next.size) {
+      setError("This file is empty. Choose another recording.");
+      return;
+    }
+    if (next.size > 10 * 1024 * 1024) {
+      setError("Choose a file smaller than 10 MiB.");
+      return;
+    }
+
+    const controller = new AbortController();
+    request.current = controller;
+    setFile(next);
+    setBusy(true);
+    setElapsed(0);
+    setResult(null);
+    setError("");
+    setShowConfirm(false);
+
+    const body = new FormData();
+    body.append("file", next);
+
     try {
-      const response = await fetch('/api/transcribe', { method: 'POST', body, signal: controller.signal })
-      const data = await response.json().catch(() => null)
-      if (!response.ok) throw new Error(typeof data?.detail === 'string' ? data.detail : `Transcription failed (${response.status}). Check that the backend is running on port 8000.`)
-      if (!data || typeof data.musicxml !== 'string' || !Array.isArray(data.notes)) throw new Error('The backend returned an unexpected response.')
-      if (request.current === controller) setResult(data)
+      // Preserve the team's real backend endpoint and result format.
+      const response = await fetch("/api/transcribe", {
+        method: "POST",
+        body,
+        signal: controller.signal,
+      });
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(
+          typeof data?.detail === "string"
+            ? data.detail
+            : `Transcription failed (${response.status}). Check that the backend is running on port 8000.`,
+        );
+      }
+      if (!data || typeof data.musicxml !== "string" || !Array.isArray(data.notes)) {
+        throw new Error("The backend returned an unexpected response.");
+      }
+
+      if (request.current === controller) {
+        setResult(data as Transcription);
+      }
     } catch (cause) {
-      if (!controller.signal.aborted) setError(cause instanceof TypeError ? 'Cannot reach the backend. Start the API on port 8000, then retry.' : cause instanceof Error ? cause.message : 'Transcription failed. Please retry.')
+      if (!controller.signal.aborted && request.current === controller) {
+        setError(
+          cause instanceof TypeError
+            ? "Cannot reach the backend. Start the API on port 8000, then retry."
+            : cause instanceof Error
+              ? cause.message
+              : "Transcription failed. Please retry.",
+        );
+      }
     } finally {
       if (request.current === controller) {
-        request.current = null
-        setBusy(false)
+        request.current = null;
+        setBusy(false);
+        setShowConfirm(false);
       }
     }
   }
 
-  const stem = file?.name.replace(/\.[^.]+$/, '') || 'transcription'
-  return <main className="page"><section className="content">
-    <header><p className="eyebrow">AUDIO → SHEET MUSIC</p><h1>MelodyCapture</h1><p className="subtitle">Turn your recording into a score you can explore and download.</p></header>
-    <section className="panel" aria-label="Upload recording">
-      <label className="upload-box"><strong>Choose your recording</strong><span>MP3 or WAV · up to 10 MiB</span><input type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" disabled={busy} onChange={e => selectFile(e.target.files?.[0] ?? null)} /></label>
-      <p className="hint">The current engine works best with a single melody. Piano chords may not transcribe accurately.</p>
-      {file && <div className="audio-section"><p className="filename">{file.name}</p><AudioPlayer file={file} /></div>}
-      <div className="actions"><button disabled={!file || busy} onClick={transcribe}>{busy ? 'Transcribing…' : result ? 'Transcribe again' : 'Transcribe audio'}</button>
-      {busy && <button className="secondary" onClick={() => { request.current?.abort(); request.current = null; setBusy(false); setError('Stopped waiting. The backend may finish processing this recording.'); }}>Stop waiting</button>}</div>
-      {busy && <p role="status">Analyzing pitches and rhythm · {elapsed}s elapsed. Longer recordings can take several minutes.</p>}
-      {error && <p className="error" role="alert">{error}</p>}
-    </section>
-    {result && <section className="panel results" aria-label="Transcription result"><h2>Transcription complete</h2><p role="status">{result.notes.length} notes · {result.tempo_bpm} BPM · {(result.processing_ms / 1000).toFixed(1)}s processing</p>
-      <ScorePreview musicxml={result.musicxml} />
-      <div className="actions"><PdfDownload key={result.musicxml} musicxml={result.musicxml} filename={stem} /><button onClick={() => download(result.musicxml, `${stem}.musicxml`, 'application/vnd.recordare.musicxml+xml')}>Download MusicXML</button><button className="secondary" onClick={() => download(JSON.stringify(result, null, 2), `${stem}.json`, 'application/json')}>Download JSON</button></div>
-      <p className="hint">Open MusicXML in a notation editor to inspect, edit, or print the full score.</p>
-      <details><summary>Detected notes (first 100)</summary><div className="table-scroll"><table><thead><tr><th>Note</th><th>MIDI</th><th>Start (s)</th><th>Duration (s)</th></tr></thead><tbody>{result.notes.slice(0, 100).map((note, i) => <tr key={i}><td>{note.name}</td><td>{note.midi}</td><td>{note.onset_s.toFixed(3)}</td><td>{note.duration_s.toFixed(3)}</td></tr>)}</tbody></table></div></details>
-    </section>}
-  </section></main>
+  const stem = file?.name.replace(/\.[^.]+$/, "") || "transcription";
+
+  return (
+    <main className="page">
+      <section className="content">
+        <h1>MelodyCapture</h1>
+        <p className="subtitle">
+          Upload a music audio file to transcribe it into sheet music.
+        </p>
+
+        {!file ? (
+          <>
+            <RecordingInput onSubmit={(next) => void transcribe(next)} />
+            {error && <p className="mc-app-error" role="alert">{error}</p>}
+          </>
+        ) : result ? (
+          <div className="upload-box result-box">
+            <h2 className="result-heading">Transcription complete</h2>
+            <p className="result-meta" role="status">
+              {result.notes.length} notes · {result.tempo_bpm} BPM ·{" "}
+              {(result.processing_ms / 1000).toFixed(1)}s processing
+            </p>
+
+            <div className="score-preview">
+              <ScorePreview musicxml={result.musicxml} />
+            </div>
+
+            <div className="result-audio-section">
+              <h3>Original audio</h3>
+              <p className="result-filename">{file.name}</p>
+              <WaveformAudioPlayer file={file} />
+            </div>
+
+            <div className="result-actions">
+              <PdfDownload
+                key={result.musicxml}
+                musicxml={result.musicxml}
+                filename={stem}
+              />
+              <button
+                type="button"
+                onClick={() => download(result.musicxml, `${stem}.musicxml`, "application/vnd.recordare.musicxml+xml")}
+              >
+                Download MusicXML
+              </button>
+              <button
+                type="button"
+                className="result-action-secondary"
+                onClick={() => download(JSON.stringify(result, null, 2), `${stem}.json`, "application/json")}
+              >
+                Download JSON
+              </button>
+            </div>
+            <p className="result-help">
+              Open MusicXML in a notation editor to inspect, edit, or print the full score.
+            </p>
+
+            <details className="result-note-details">
+              <summary>Detected notes (first 100)</summary>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Note</th>
+                      <th>MIDI</th>
+                      <th>Start (s)</th>
+                      <th>Duration (s)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.notes.slice(0, 100).map((note, index) => (
+                      <tr key={index}>
+                        <td>{note.name}</td>
+                        <td>{note.midi}</td>
+                        <td>{note.onset_s.toFixed(3)}</td>
+                        <td>{note.duration_s.toFixed(3)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <div className="result-footer-actions">
+              <button type="button" onClick={() => void transcribe(file)}>
+                Transcribe again
+              </button>
+              <button type="button" onClick={returnHome}>
+                Choose another file
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="upload-box upload-box--loading" role={error ? undefined : "status"} aria-live={error ? undefined : "polite"}>
+            {busy ? (
+              <>
+                <div className="loading-spinner" aria-hidden="true" />
+                <strong>Transcribing your audio...</strong>
+                <span>Analyzing pitches and rhythm · {elapsed}s elapsed.</span>
+                <span className="processing-note">Longer recordings can take several minutes.</span>
+                <small className="loading-filename">{file.name}</small>
+                <button
+                  type="button"
+                  className="back-button"
+                  onClick={() => setShowConfirm(true)}
+                >
+                  Choose another file
+                </button>
+              </>
+            ) : (
+              <>
+                <strong>Transcription could not be completed</strong>
+                <p className="transcription-error" role="alert">{error || "Please try again."}</p>
+                <small className="loading-filename">{file.name}</small>
+                <div className="transcription-retry-actions">
+                  <button type="button" onClick={() => void transcribe(file)}>
+                    Retry transcription
+                  </button>
+                  <button type="button" onClick={returnHome}>
+                    Choose another file
+                  </button>
+                </div>
+              </>
+            )}
+
+            {showConfirm && busy && (
+              <div className="confirmation-overlay">
+                <div
+                  className="confirmation-dialog"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="confirm-title"
+                >
+                  <h2 id="confirm-title">Stop transcription?</h2>
+                  <p>
+                    Choosing another file will stop waiting for this transcription.
+                    Are you sure you want to continue?
+                  </p>
+                  <div className="confirmation-actions">
+                    <button
+                      type="button"
+                      className="confirm-cancel"
+                      onClick={() => setShowConfirm(false)}
+                    >
+                      Keep processing
+                    </button>
+                    <button
+                      type="button"
+                      className="confirm-stop"
+                      onClick={returnHome}
+                    >
+                      Stop &amp; change file
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+    </main>
+  );
 }

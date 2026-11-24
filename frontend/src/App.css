@@ -1,30 +1,1015 @@
-.page { min-height: 100vh; padding: 56px 20px; color: #edf1ff; }
-.content { max-width: 960px; margin: auto; }
-header { text-align: center; margin-bottom: 36px; }
-h1 { font-size: clamp(36px, 6vw, 56px); font-weight: normal; margin: 10px 0 14px; }
-h2 { font-weight: normal; margin-top: 0; }
-.eyebrow { font: 12px system-ui, sans-serif; letter-spacing: .2em; color: #b1c2ff; }
-.subtitle { color: #c1cbe0; font-size: 18px; line-height: 1.6; }
-.panel { background: #202e46; border: 1px solid #3a4963; border-radius: 18px; padding: 28px; margin-top: 24px; }
-.upload-box { display: flex; align-items: center; flex-direction: column; gap: 14px; padding: 28px 16px; border: 1px dashed #94a8d2; border-radius: 12px; text-align: center; }
-.upload-box strong { font-size: 24px; font-weight: normal; }
-.upload-box span, .hint { color: #c1cbe0; }
-input { max-width: 100%; font: 14px system-ui, sans-serif; }
-input::file-selector-button { padding: 10px; border-radius: 6px; border: 0; margin-right: 12px; cursor: pointer; }
-.hint { font: 14px/1.6 system-ui, sans-serif; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
-button { border: 1px solid transparent; border-radius: 8px; background: #acbdff; color: #14213d; padding: 12px 20px; font: 600 15px system-ui, sans-serif; cursor: pointer; }
-button.secondary { background: transparent; color: #e1e8ff; border-color: #8798bc; }
-button:disabled { opacity: .5; cursor: default; }
-button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #e6c777; outline-offset: 4px; }
-.error { background: #4e2a35; padding: 14px; border-radius: 8px; color: #ffdfdf; line-height: 1.5; }
-.filename { overflow-wrap: anywhere; }
-audio { width: 100%; }
-.score-scroll { overflow-x: auto; background: white; border-radius: 8px; }
-.score { min-width: 700px; color: black; padding: 12px; }
-details { margin-top: 24px; }
-summary { cursor: pointer; }
-.table-scroll { overflow: auto; max-height: 360px; margin-top: 16px; }
-table { width: 100%; border-collapse: collapse; font: 14px system-ui, sans-serif; }
-th, td { text-align: left; padding: 10px; border-bottom: 1px solid #50607a; }
-@media (max-width: 600px) { .page { padding: 28px 12px; } .panel { padding: 18px; } }
+/* Main page */
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px clamp(24px, 7vw, 60px);
+  background-color: #131e32;
+}
+
+/* Main content container */
+.content {
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+}
+
+/* App title */
+h1 {
+  margin: 0 0 12px;
+  color: #d9d6fd;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  font-family: Georgia, serif;
+}
+
+/* Description below title */
+.subtitle {
+  margin: 0 0 36px;
+  color: #9ba9bd;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Upload box */
+.upload-box {
+  width: 100%;
+  min-height: clamp(190px, 25vh, 280px);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 12px);
+
+  padding: clamp(20px, 4vw, 36px);
+
+  background-color: #202e46;
+  border: 2px dashed #728199;
+  border-radius: clamp(14px, 2vw, 22px);
+
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+/* Upload box hover */
+.upload-box:hover {
+  border-color: #92a9f4;
+  background-color: #273650;
+}
+
+/* Upload icon */
+.upload-box svg {
+  color: #92a9f4;
+}
+
+/* Main upload text */
+.upload-box strong {
+  color: #f2f5fa;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Secondary upload text */
+.upload-box span {
+  color: #9ba9bd;
+  font-size: 13px;
+}
+
+/* Supported file formats */
+.upload-box small {
+  color: #9ba9bd;
+  font-size: 11px;
+}
+
+/* Hide native file input */
+.upload-box input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* Keyboard focus indicator */
+.upload-box:focus-within {
+  outline: 3px solid #92a9f4;
+  outline-offset: 4px;
+}
+
+/* Selected file display */
+.selected-file {
+  margin-top: 20px;
+  color: #f2f5fa;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 600px) {
+  /*.page {
+    padding: 20px;
+  }*/
+
+  .content {
+    max-width: 100%;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    margin-bottom: 30px;
+  }
+
+  .upload-box {
+    min-height: 200px;
+    padding: 24px 16px;
+  }
+}
+
+h1,
+.subtitle {
+  transform: translateY(-80px);
+}
+
+/* ----------------------------------- */
+/* Loading screen */
+
+.loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 260px;
+  text-align: center;
+}
+
+/* Animated loading indicator */
+
+.loading-spinner {
+  width: 64px;
+  height: 64px;
+  border: 5px solid #34435b;
+  border-top-color: #92a9f4;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 12px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Loading title */
+
+.loading-screen h2 {
+  color: #f2f5fa;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Loading description */
+
+.loading-screen p {
+  color: #9ba9bd;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Selected filename */
+
+.loading-filename {
+  color: #728199;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.loading-demo-note {
+  color: #9ba9bd;
+  font-size: 12px;
+}
+
+/* Back button */
+
+.back-button {
+  margin-top: 20px;
+  padding: 12px 24px;
+  background: transparent;
+  color: #f2f5fa;
+  border: 1px solid #728199;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  border-color: #92a9f4;
+  background: #202e46;
+}
+
+.back-button:focus-visible {
+  outline: 3px solid #92a9f4;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation: none;
+  }
+}
+
+/* Use the loading box as the popup's positioning reference */
+.upload-box--loading {
+  position: relative;
+}
+
+/* Background overlay */
+.confirmation-overlay {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 0;
+  z-index: 1000;
+  isolation: isolate;
+}
+
+/* Darken the entire screen behind the popup */
+.confirmation-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.65);
+  z-index: -1;
+}
+
+/* Popup container */
+.confirmation-dialog {
+  position: relative;
+  transform: none;
+  z-index: 1;
+
+  box-sizing: border-box;
+  width: min(390px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+
+  background-color: #202e46;
+  border: 1px solid #52637c;
+  border-radius: 18px;
+
+  padding: 28px 24px;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  text-align: left;
+}
+
+/* Popup title */
+.confirmation-dialog h2 {
+  font-family: inherit;
+  color: #f2f5fa;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 14px;
+}
+
+/* Popup description */
+.confirmation-dialog p {
+  position: static;
+  display: block;
+
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+
+  color: #b8c5d6;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: break-word;
+
+  margin: 0;
+}
+
+/* Buttons container */
+.confirmation-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  margin-top: 26px;
+}
+
+/* Both buttons */
+.confirmation-actions button {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+/* Keep processing button */
+.confirm-cancel {
+  background-color: transparent;
+  color: #f2f5fa;
+  border: 1px solid #728199;
+}
+
+/* Stop and change button */
+.confirm-stop {
+  background-color: #92a9f4;
+  color: #131e32;
+  border: 1px solid #92a9f4;
+  font-weight: 600;
+}
+
+/* Hover interactions */
+.confirm-cancel:hover {
+  background-color: #2b3a55;
+}
+
+.confirm-stop:hover {
+  background-color: #afc0fa;
+}
+
+.confirmation-actions button:focus-visible {
+  outline: 3px solid #c3d0ff;
+  outline-offset: 3px;
+}
+
+
+/* Adding sucessfully transcribed screen */
+/* ----------------------------------- */
+/* Successfully transcribed container */
+
+.page:has(.result-box) {
+  align-items: flex-start;
+  padding-top: clamp(32px, 8vh, 80px);
+  padding-bottom: 48px;
+}
+
+.result-box {
+  width: 100%;
+  height: auto;
+  min-height: clamp(190px, 25vh, 280px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 16px;
+
+  padding: clamp(20px, 4vw, 36px);
+
+  background-color: #202e46;
+  border: 2px dashed #728199;
+  border-radius: clamp(14px, 2vw, 22px);
+
+  font-family: Georgia, serif;
+  text-align: left;
+  cursor: default;
+}
+
+/* Disable upload box hover effect */
+.result-box:hover {
+  background-color: #202e46;
+  border-color: #728199;
+}
+
+/* Transcription complete heading */
+.result-heading {
+  margin: 0 0 8px;
+
+  color: #d9d6fd;
+  font-family: Georgia, serif;
+  font-size: clamp(20px, 2.5vw, 24px);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Sheet music preview */
+.score-preview {
+  width: 100%;
+  padding: 12px;
+
+  background-color: #f2f5fa;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.score-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Sample transcription description */
+.result-demo-label {
+  margin: 0;
+
+  color: #9ba9bd;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Original audio section */
+.result-audio-section {
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 10px;
+  padding-top: 20px;
+
+  border-top: 1px solid #52637c;
+}
+
+/* Original audio heading */
+.result-audio-section h3 {
+  margin: 0 0 10px;
+
+  color: #f2f5fa;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Audio filename */
+.result-filename {
+  margin: 0 0 14px;
+
+  color: #9ba9bd;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Native audio player */
+.result-audio-section audio {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Download transcription button */
+.result-download {
+  display: block;
+  width: 100%;
+
+  margin-top: 12px;
+  padding: 14px 20px;
+
+  background-color: #92a9f4;
+  border: 1px solid #92a9f4;
+  border-radius: 10px;
+
+  color: #131e32;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+/* Download button hover */
+.result-download:hover {
+  background-color: #afc0fa;
+}
+
+/* Download button focus */
+.result-download:focus-visible {
+  outline: 3px solid #c3d0ff;
+  outline-offset: 3px;
+}
+
+
+/* Mobile scrolling for completed transcription */
+
+.page:has(.result-box) {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+
+  align-items: flex-start;
+
+  padding-top: 40px;
+  padding-bottom: 48px;
+}
+
+/* Keep title and subtitle visible on result screen */
+.page:has(.result-box) h1,
+.page:has(.result-box) .subtitle {
+  transform: none;
+}
+
+/* Keep results centered horizontally */
+.page:has(.result-box) .content {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+
+
+
+/* ----------------------------------- */
+/* Recording and upload interface */
+
+.page:has(.record-entry) {
+  align-items: flex-start;
+  padding-top: clamp(48px, 10vh, 100px);
+  padding-bottom: 40px;
+}
+
+/* Prevent the existing -80px transform
+   from cutting off the title on mobile */
+.page:has(.record-entry) h1,
+.page:has(.record-entry) .subtitle {
+  transform: none;
+}
+
+.record-entry {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  color: #f2f5fa;
+  font-family: inherit;
+}
+
+/* Introductory recording text */
+.record-intro {
+  margin: 0 0 18px;
+  color: #f2f5fa;
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Main circular microphone button */
+.record-circle {
+  width: 94px;
+  height: 94px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #92a9f4;
+  border: none;
+  border-radius: 50%;
+
+  color: #131e32;
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s,
+    transform 0.2s;
+}
+
+.record-circle:hover {
+  background-color: #afc0fa;
+}
+
+.record-circle:active {
+  transform: scale(0.95);
+}
+
+.record-circle:focus-visible,
+.upload-instead:focus-visible {
+  outline: 3px solid #c3d0ff;
+  outline-offset: 4px;
+}
+
+.record-circle svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.record-circle.is-recording {
+  background-color: #d9d6fd;
+}
+
+.record-circle.is-recording svg {
+  fill: #131e32;
+  stroke: none;
+}
+
+.record-circle:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Live recording and waveform */
+.record-live {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.record-timer {
+  margin: 0;
+  color: #d9d6fd;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* Scrollable recording timeline */
+.record-waveform-window {
+  width: 100%;
+  min-width: 0;
+  height: 70px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  background-color: #202e46;
+  border: 1px solid #34435b;
+  border-radius: 12px;
+
+  scrollbar-width: none;
+}
+
+.record-waveform-window::-webkit-scrollbar {
+  display: none;
+}
+
+/* Accumulating waveform */
+.record-waveform {
+  display: block;
+
+  width: auto;
+  max-width: none;
+  height: 70px;
+
+  background: transparent;
+}
+
+
+.record-hint {
+  margin: 0;
+  color: #9ba9bd;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Secondary upload option */
+.upload-instead {
+  margin-top: 18px;
+  padding: 8px;
+
+  background: transparent;
+  border: none;
+
+  color: #92a9f4;
+  font-family: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  cursor: pointer;
+}
+
+.upload-instead:hover {
+  color: #d9d6fd;
+}
+
+.upload-instead:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.record-file-input {
+  display: none;
+}
+
+/* Selected file confirmation */
+.selected-audio {
+  width: 100%;
+  max-width: 390px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 26px 22px;
+
+  background: #202e46;
+  border: 1px solid #728199;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.selected-audio h2 {
+  margin: 0;
+  color: #d9d6fd;
+  font-family: Georgia, serif;
+  font-size: 22px;
+}
+
+.selected-audio p {
+  margin: 0 0 12px;
+  color: #9ba9bd;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* Shared action buttons */
+.record-primary-action,
+.record-secondary-action {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 16px;
+
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  cursor: pointer;
+}
+
+.record-primary-action {
+  background: #92a9f4;
+  color: #131e32;
+  border: 1px solid #92a9f4;
+}
+
+.record-primary-action:hover {
+  background: #afc0fa;
+}
+
+.record-secondary-action {
+  background: transparent;
+  color: #f2f5fa;
+  border: 1px solid #728199;
+}
+
+.record-secondary-action:hover {
+  background: #273650;
+}
+
+.record-primary-action:focus-visible,
+.record-secondary-action:focus-visible {
+  outline: 3px solid #c3d0ff;
+  outline-offset: 3px;
+}
+
+/* Recording confirmation popup */
+.record-prompt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.record-prompt {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 390px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+
+  padding: 28px 24px;
+
+  background: #202e46;
+  border: 1px solid #52637c;
+  border-radius: 18px;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  text-align: left;
+}
+
+.record-prompt h2 {
+  margin: 0 0 14px;
+  color: #d9d6fd;
+  font-family: Georgia, serif;
+  font-size: 22px;
+}
+
+.record-prompt p {
+  margin: 0;
+  color: #b8c5d6;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.record-prompt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Recording errors */
+.record-error {
+  margin: 0;
+  color: #ffb4b4;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+
+/* Keep all MelodyCapture screens aligned consistently */
+
+.page:has(.record-entry),
+.page:has(.upload-box--loading),
+.page:has(.result-box) {
+  min-height: 100dvh;
+  height: auto;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+
+  padding-top: clamp(48px, 10vh, 100px);
+  padding-bottom: 48px;
+}
+
+/* Keep title and description at the same position */
+.page:has(.record-entry) h1,
+.page:has(.record-entry) .subtitle,
+.page:has(.upload-box--loading) h1,
+.page:has(.upload-box--loading) .subtitle,
+.page:has(.result-box) h1,
+.page:has(.result-box) .subtitle {
+  transform: none;
+}
+
+
+/* --------------------------------------------------------------- */
+/* Merged team transcription results (scoped to preserve the UI). */
+
+.page:has(.record-entry),
+.page:has(.upload-box--loading),
+.page:has(.result-box) {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: flex-start;
+  padding-top: clamp(48px, 10vh, 100px);
+  padding-bottom: 48px;
+}
+
+.page:has(.record-entry) h1,
+.page:has(.record-entry) .subtitle,
+.page:has(.upload-box--loading) h1,
+.page:has(.upload-box--loading) .subtitle,
+.page:has(.result-box) h1,
+.page:has(.result-box) .subtitle {
+  transform: none;
+}
+
+/* Long real transcriptions should not be mistaken for a fixed demo timer. */
+.processing-note { font-size: 12px; }
+
+.result-box .result-meta {
+  margin: 0;
+  color: #b8c5d6;
+  font: 13px/1.5 system-ui, sans-serif;
+  text-align: center;
+}
+
+/* ScorePreview's scrollable staff and sheet styling from the team branch. */
+.result-box .score-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  background: #fff;
+  border-radius: 8px;
+}
+.result-box .score {
+  min-width: 700px;
+  padding: 12px;
+  color: #000;
+}
+.result-box .score-preview { min-width: 0; box-sizing: border-box; }
+
+.result-box .result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  width: 100%;
+}
+.result-box .result-actions button,
+.result-box .result-actions a {
+  flex: 1 1 160px;
+  min-height: 46px;
+  padding: 12px 14px;
+  background: #92a9f4;
+  color: #131e32;
+  border: 1px solid #92a9f4;
+  border-radius: 10px;
+  font: 500 14px/1.4 system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.result-box .result-actions button:hover,
+.result-box .result-actions a:hover { background: #afc0fa; }
+.result-box .result-actions .result-action-secondary {
+  background: transparent;
+  border-color: #728199;
+  color: #f2f5fa;
+}
+.result-box .result-actions .result-action-secondary:hover { background: #273650; }
+.result-box .result-help {
+  margin: 0;
+  color: #9ba9bd;
+  font: 13px/1.6 system-ui, sans-serif;
+}
+.result-box .result-note-details {
+  width: 100%;
+  margin-top: 12px;
+  font: 14px/1.5 system-ui, sans-serif;
+  color: #f2f5fa;
+}
+.result-box .result-note-details summary { cursor: pointer; }
+.result-box .table-scroll { overflow: auto; max-height: 360px; margin-top: 16px; }
+.result-box table { width: 100%; border-collapse: collapse; font: 14px system-ui, sans-serif; }
+.result-box th,
+.result-box td { text-align: left; padding: 10px; border-bottom: 1px solid #50607a; }
+.result-box .result-footer-actions,
+.transcription-retry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+.result-box .result-footer-actions button,
+.transcription-retry-actions button {
+  flex: 1 1 150px;
+  min-height: 44px;
+  padding: 10px 12px;
+  font: 500 13px system-ui, sans-serif;
+  color: #f2f5fa;
+  background: transparent;
+  border: 1px solid #728199;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.result-box .result-footer-actions button:hover,
+.transcription-retry-actions button:hover { background: #273650; }
+.transcription-error,
+.mc-app-error { color: #ffb4b4; font: 14px/1.5 system-ui, sans-serif; }
+.mc-app-error { margin-top: 12px; text-align: center; }
+.upload-box--loading:hover { background-color: #202e46; border-color: #728199; }
+.upload-box--loading { cursor: default; }
+.upload-box--loading .transcription-error { margin: 8px 0; }
+.upload-box--loading .transcription-retry-actions { width: 100%; }
+/* Keep the shared player's periwinkle icon consistent inside the result box. */
+.result-box .mc-shared-player .mc-icon-control svg { color: inherit; }
