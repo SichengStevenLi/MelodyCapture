@@ -217,11 +217,8 @@ export default function App() {
             </details>
 
             <div className="result-footer-actions">
-              <button type="button" onClick={() => void transcribe(file)}>
-                Transcribe again
-              </button>
               <button type="button" onClick={returnHome}>
-                Choose another file
+                Transcribe another file
               </button>
             </div>
           </div>
