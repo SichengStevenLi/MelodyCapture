@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://melodycapture-api.onrender.com/:path*"
+      "destination": "https://melodycapture-api-139076769873.us-west1.run.app/:path*"
     }
   ]
 }
