@@ -13,6 +13,7 @@ export async function downloadScorePdf(musicxml: string, filename: string) {
     backend: 'svg',
     pageFormat: 'A4_P',
     drawTitle: false,
+    drawComposer: false,
   })
   try {
     await score.load(musicxml)

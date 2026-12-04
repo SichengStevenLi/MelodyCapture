@@ -15,7 +15,7 @@ export function ScorePreview({ musicxml }: { musicxml: string }) {
       try {
         const { OpenSheetMusicDisplay } = await import('opensheetmusicdisplay')
         if (disposed) return
-        const score = new OpenSheetMusicDisplay(surface, { autoResize: false, backend: 'svg', drawTitle: false, drawUpToMeasureNumber: 12 })
+        const score = new OpenSheetMusicDisplay(surface, { autoResize: false, backend: 'svg', drawTitle: false, drawComposer: false, drawUpToMeasureNumber: 12 })
         await score.load(musicxml)
         if (disposed) return
         score.render()

@@ -63,3 +63,16 @@ backend/
       notation.py        MusicXML generation with music21
       transcribe.py      Runs the full pipeline
 ```
+
+## Steady-tempo piano repair
+
+Install `requirements-piano.txt` and put the piano checkpoint at
+`backend/models/piano.pth`. Choose **Piano with chords** before uploading.
+Set a known BPM, or leave it blank for estimation. The optional start time is
+in seconds from the original file and should be immediately before the first
+musical note. The selected passage is anchored at beat zero for notation.
+Piano mode currently assumes 4/4 and a steady tempo, uses a sixteenth-note grid,
+and corrects small release deviations toward standard note lengths. It retains
+substantial overlaps and hides alignment rests in auxiliary voices. It does not
+infer pickup measures, arrange a simplified bass part, or guarantee correct
+transcription. API options: `engine=piano`, `tempo_bpm=96`, `start_s=0`.

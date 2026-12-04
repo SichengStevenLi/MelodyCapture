@@ -1,9 +1,10 @@
+from typing import Literal
 import io
 import time
 from pathlib import Path
 
 import soundfile as sf
-from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException, UploadFile, Query
 from starlette.concurrency import run_in_threadpool
 
 from app.pipeline.transcribe import transcribe as run_pipeline
@@ -22,7 +23,7 @@ def health():
 
 
 @app.post("/transcribe", response_model=TranscriptionResponse)
-async def transcribe(file: UploadFile):
+async def transcribe(file: UploadFile, engine: Literal["pyin", "piano"] = "pyin", tempo_bpm: float | None = Query(None, ge=20, le=300), start_s: float = Query(0, ge=0)):
     extension = Path(file.filename or "").suffix.lower()
     if extension not in ALLOWED_EXTENSIONS:
         raise HTTPException(
@@ -44,7 +45,9 @@ async def transcribe(file: UploadFile):
 
     started = time.perf_counter()
     try:
-        result = await run_in_threadpool(run_pipeline, io.BytesIO(audio))
+        result = await run_in_threadpool(run_pipeline, io.BytesIO(audio), engine=engine, tempo_bpm=tempo_bpm, start_s=start_s)
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
     except sf.LibsndfileError:
         raise HTTPException(status_code=400, detail="Could not decode audio file")
     except ValueError as e:

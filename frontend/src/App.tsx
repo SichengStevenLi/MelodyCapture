@@ -30,6 +30,9 @@ function download(text: string, filename: string, type: string) {
 }
 
 export default function App() {
+  const [engine, setEngine] = useState("pyin");
+  const [tempo, setTempo] = useState("");
+  const [start, setStart] = useState("0");
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<Transcription | null>(null);
   const [busy, setBusy] = useState(false);
@@ -93,7 +96,7 @@ export default function App() {
 
     try {
       // Preserve the team's real backend endpoint and result format.
-      const response = await fetch("/api/transcribe", {
+      const response = await fetch(`/api/transcribe?engine=${engine}&start_s=${encodeURIComponent(start || "0")}${tempo ? `&tempo_bpm=${encodeURIComponent(tempo)}` : ""}`, {
         method: "POST",
         body,
         signal: controller.signal,
@@ -145,6 +148,27 @@ export default function App() {
 
         {!file ? (
           <>
+            <fieldset className="mc-settings">
+              <legend>Transcription settings</legend>
+              <label className="mc-setting">
+                <span>Source</span>
+                <select value={engine} onChange={e => setEngine(e.target.value)}>
+                  <option value="pyin">Single melody (voice, one instrument)</option>
+                  <option value="piano">Piano with chords</option>
+                </select>
+              </label>
+              <label className="mc-setting">
+                <span>Tempo (BPM)</span>
+                <input type="number" min="20" max="300" placeholder="Automatic" value={tempo} onChange={e => setTempo(e.target.value)} />
+              </label>
+              <label className="mc-setting">
+                <span>Music starts at (seconds)</span>
+                <input type="number" min="0" step="0.1" value={start} onChange={e => setStart(e.target.value)} />
+              </label>
+              <p className="mc-settings-hint">
+                Leave tempo blank to detect it automatically. Set the start just before the first note. Piano mode assumes 4/4 at a steady tempo.
+              </p>
+            </fieldset>
             <RecordingInput onSubmit={(next) => void transcribe(next)} />
             {error && <p className="mc-app-error" role="alert">{error}</p>}
           </>
