@@ -24,4 +24,5 @@ Vite forwards `/api/*` to `http://127.0.0.1:8000/*`. Both servers must be runnin
 
 Checks: `npm run build` and `npm run lint`.
 
+
 **Download PDF** exports the entire score as vector notation on A4 pages, independently of the 12-measure preview. PDF libraries load on demand.
