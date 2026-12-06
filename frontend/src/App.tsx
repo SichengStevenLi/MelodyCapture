@@ -95,8 +95,11 @@ export default function App() {
     body.append("file", next);
 
     try {
+      const apiBase = import.meta.env.PROD
+        ? "https://melodycapture-api-139076769873.us-west1.run.app"
+        : "/api";
       // Preserve the team's real backend endpoint and result format.
-      const response = await fetch(`/api/transcribe?engine=${engine}&start_s=${encodeURIComponent(start || "0")}${tempo ? `&tempo_bpm=${encodeURIComponent(tempo)}` : ""}`, {
+      const response = await fetch(`${apiBase}/transcribe?engine=${engine}&start_s=${encodeURIComponent(start || "0")}${tempo ? `&tempo_bpm=${encodeURIComponent(tempo)}` : ""}`, {
         method: "POST",
         body,
         signal: controller.signal,

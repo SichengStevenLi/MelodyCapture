@@ -10,7 +10,15 @@ from starlette.concurrency import run_in_threadpool
 from app.pipeline.transcribe import transcribe as run_pipeline
 from app.schemas import Note, TranscriptionResponse
 
+from fastapi.middleware.cors import CORSMiddleware
+
 app = FastAPI(title="MelodyCapture API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://melody-capture.vercel.app"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
 
 ALLOWED_EXTENSIONS = {".mp3", ".wav"}
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
