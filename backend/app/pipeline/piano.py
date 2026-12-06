@@ -21,7 +21,7 @@ def detect_piano(y, sr):
         import torch
         from piano_transcription_inference import PianoTranscription
     except ImportError as exc:
-        raise RuntimeError('Install requirements-piano.txt to use piano mode.') from exc
+        raise RuntimeError('Piano dependencies are not installed. Run pip install -r requirements.txt.') from exc
     with _lock:
         if _model is None:
             torch.set_num_threads(4)

@@ -66,8 +66,11 @@ backend/
 
 ## Steady-tempo piano repair
 
-Install `requirements-piano.txt` and put the piano checkpoint at
-`backend/models/piano.pth`. Choose **Piano with chords** before uploading.
+The piano checkpoint `backend/models/piano.pth` is stored with Git LFS. Install
+`git-lfs` and run `git lfs pull` if the file is only a few hundred bytes.
+`requirements.txt` installs the CPU-only build of torch for the piano model.
+On Cloud Run, deploy with `--memory 4Gi --cpu 4 --timeout 600`.
+Choose **Piano with chords** before uploading.
 Set a known BPM, or leave it blank for estimation. The optional start time is
 in seconds from the original file and should be immediately before the first
 musical note. The selected passage is anchored at beat zero for notation.
